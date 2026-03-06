@@ -3,668 +3,1137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rider Quest v4 — One-Pager</title>
+  <title>Rider Quest — Lyft App Prototype</title>
   <style>
-    /* ── Reset & base ────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      background: #f7f8fc;
-      color: #1a1a2e;
-      line-height: 1.6;
-      font-size: 15px;
-    }
-
-    /* ── Lyft color palette ──────────────────────────── */
-    :root {
-      --pink:   #ff00bf;
-      --dark:   #1a1a2e;
-      --mid:    #3d3d5c;
-      --light:  #f7f8fc;
-      --white:  #ffffff;
-      --border: #e2e4ef;
-      --p0:     #ff4d6d;
-      --p1:     #f77f00;
-      --p2:     #4cc9f0;
-      --green:  #06d6a0;
-    }
-
-    /* ── Header / Hero ───────────────────────────────── */
-    header {
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
-      color: var(--white);
-      padding: 56px 40px 48px;
-      position: relative;
-      overflow: hidden;
-    }
-    header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 80% 50%, rgba(255,0,191,0.18) 0%, transparent 65%);
-      pointer-events: none;
-    }
-    .hero-label {
-      display: inline-block;
-      background: var(--pink);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      border-radius: 20px;
-      padding: 3px 12px;
-      margin-bottom: 16px;
-    }
-    header h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-      margin-bottom: 10px;
-    }
-    header h1 span { color: var(--pink); }
-    .hero-sub {
-      font-size: 1rem;
-      color: rgba(255,255,255,0.65);
-      max-width: 600px;
-      margin-bottom: 28px;
-    }
-    .meta-row {
+      background: #1a1a1a;
       display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 13px;
-      color: rgba(255,255,255,0.55);
-    }
-    .meta-row strong { color: rgba(255,255,255,0.9); }
-
-    /* ── Main grid ───────────────────────────────────── */
-    main {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 40px 24px 60px;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 580px) { main { grid-template-columns: 1fr; } }
-
-    /* ── Cards ───────────────────────────────────────── */
-    .card {
-      background: var(--white);
-      border-radius: 16px;
-      padding: 28px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
-    }
-    .card.full  { grid-column: 1 / -1; }
-    .card.two   { grid-column: span 2; }
-    @media (max-width: 900px) { .card.two { grid-column: span 1; } }
-
-    .card-icon {
-      width: 40px; height: 40px;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
-      margin-bottom: 14px;
-    }
-    .icon-pink   { background: #ffe0f7; }
-    .icon-blue   { background: #e0f0ff; }
-    .icon-green  { background: #d6f7ee; }
-    .icon-orange { background: #fff0d9; }
-    .icon-purple { background: #ede0ff; }
-
-    .card h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--dark);
-      margin-bottom: 14px;
-      letter-spacing: -0.2px;
-    }
-    .card p, .card li {
-      font-size: 13.5px;
-      color: var(--mid);
-      line-height: 1.65;
-    }
-    .card ul { padding-left: 18px; }
-    .card ul li { margin-bottom: 6px; }
-
-    /* ── Section label ───────────────────────────────── */
-    .section-label {
-      grid-column: 1 / -1;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #9999bb;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      gap: 32px;
     }
 
-    /* ── Persona cards ───────────────────────────────── */
-    .personas {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      grid-column: 1 / -1;
-    }
-    .persona {
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid var(--border);
-    }
-    .persona h3 {
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .persona p { font-size: 12.5px; color: var(--mid); }
-    .persona-a { background: #fff5fe; border-color: #f8c0f0; }
-    .persona-b { background: #f5f5ff; border-color: #c9c9ef; }
-    .persona-c { background: #f5fff9; border-color: #a8ecd1; }
-    .persona-d { background: #fffbf0; border-color: #f3dea0; }
-
-    /* ── Priority badges ─────────────────────────────── */
-    .badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      padding: 2px 8px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      vertical-align: middle;
-      margin-left: 6px;
-    }
-    .p0 { background: #ffe0e5; color: var(--p0); }
-    .p1 { background: #fff0d9; color: var(--p1); }
-    .p2 { background: #e0f5fd; color: #007aad; }
-
-    /* ── Quest table ─────────────────────────────────── */
-    .quest-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .quest-table th {
-      background: #f2f3f9;
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 10px 14px;
-      text-align: left;
-      color: #666688;
-    }
-    .quest-table td {
-      padding: 10px 14px;
-      border-bottom: 1px solid #f0f0f8;
-      color: var(--mid);
-      vertical-align: top;
-    }
-    .quest-table tr:last-child td { border-bottom: none; }
-    .quest-category {
-      font-weight: 600;
-      color: var(--dark);
-      white-space: nowrap;
-    }
-
-    /* ── Metrics grid ────────────────────────────────── */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    .metric-box {
-      background: #f7f8fc;
-      border-radius: 10px;
-      padding: 14px;
+    /* ── Prototype header ── */
+    .proto-header {
       text-align: center;
-      border: 1px solid var(--border);
+      color: #fff;
     }
-    .metric-box .val {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--dark);
+    .proto-header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .proto-header p  { font-size: 12px; color: #888; margin-top: 4px; }
+
+    /* ── Screen nav ── */
+    .screen-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-    .metric-box .lbl {
-      font-size: 11px;
-      color: #9999bb;
-      margin-top: 2px;
+    .screen-nav button {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      color: #ccc;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .screen-nav button.active,
+    .screen-nav button:hover {
+      background: #ff00bf;
+      border-color: #ff00bf;
+      color: #fff;
     }
 
-    /* ── Retention strip ─────────────────────────────── */
-    .retention-strip {
+    /* ── Phone shell ── */
+    .phone {
+      width: 375px;
+      background: #000;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow: 0 0 0 1px #333, 0 32px 80px rgba(0,0,0,0.7);
+      position: relative;
+    }
+    .phone-inner {
+      border-radius: 38px;
+      overflow: hidden;
+      background: #fff;
+      position: relative;
+      height: 780px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      background: #000;
+      color: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      grid-column: 1 / -1;
-    }
-    .ret-step {
-      flex: 1;
-      background: linear-gradient(135deg, var(--pink), #a700ff);
-      border-radius: 8px;
-      padding: 14px 10px;
-      text-align: center;
-      color: white;
+      padding: 12px 24px 6px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
+      flex-shrink: 0;
     }
-    .ret-step .day { font-size: 18px; font-weight: 800; }
-    .ret-arrow { color: #bbb; font-size: 16px; }
+    .status-bar .notch {
+      width: 120px;
+      height: 28px;
+      background: #000;
+      border-radius: 0 0 18px 18px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
 
-    /* ── Week timeline ───────────────────────────────── */
-    .timeline {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      grid-column: 1 / -1;
-    }
-    @media (max-width: 580px) { .timeline { grid-template-columns: 1fr 1fr; } }
-    .week-card {
-      border-radius: 12px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      position: relative;
+    /* ── Screen container ── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
       overflow: hidden;
     }
-    .week-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      opacity: 0.06;
-      border-radius: inherit;
-    }
-    .week-1::before { background: var(--green); }
-    .week-2::before { background: var(--p2); }
-    .week-3::before { background: var(--p1); }
-    .week-4::before { background: var(--p0); }
-    .week-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .week-card p  { font-size: 12px; color: var(--mid); }
-    .week-badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      border-radius: 20px;
-      padding: 2px 8px;
-      display: inline-block;
-      margin-bottom: 10px;
-    }
-    .wbadge-1 { background: #d6f7ee; color: #037a5a; }
-    .wbadge-2 { background: #e0f5fd; color: #007aad; }
-    .wbadge-3 { background: #fff0d9; color: #a05800; }
-    .wbadge-4 { background: #ffe0e5; color: var(--p0); }
+    .screen.active { display: flex; }
 
-    /* ── UX Flow ─────────────────────────────────────── */
-    .flow-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
+    /* ── Scrollable content ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
-    .flow-step {
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ── Bottom tab bar ── */
+    .tab-bar {
+      background: #fff;
+      border-top: 1px solid #eee;
       display: flex;
-      align-items: flex-start;
-      gap: 14px;
+      padding: 8px 0 20px;
+      flex-shrink: 0;
     }
-    .flow-line {
+    .tab {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      flex-shrink: 0;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
     }
-    .flow-dot {
-      width: 28px; height: 28px;
+    .tab-icon { font-size: 22px; }
+    .tab-label { font-size: 10px; color: #999; }
+    .tab.active .tab-label { color: #ff00bf; font-weight: 600; }
+    .tab.active .tab-icon { filter: none; }
+    .tab-badge {
+      position: absolute;
+      top: -2px;
+      right: 20px;
+      width: 16px;
+      height: 16px;
+      background: #ff00bf;
       border-radius: 50%;
-      background: var(--pink);
-      color: white;
-      font-size: 12px;
+      border: 2px solid #fff;
+      font-size: 9px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREEN 1 — In-Ride Quest Notification
+    ═══════════════════════════════════════════ */
+    .ride-map {
+      flex: 1;
+      background: linear-gradient(160deg, #e8f0e8 0%, #d4e6d4 40%, #c8dfc8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .map-roads {
+      position: absolute;
+      inset: 0;
+    }
+    .map-roads svg { width: 100%; height: 100%; }
+    .car-pin {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+      animation: pulse-car 2s ease-in-out infinite;
+    }
+    @keyframes pulse-car {
+      0%,100% { transform: translate(-50%, -50%) scale(1); }
+      50%      { transform: translate(-50%, -50%) scale(1.08); }
+    }
+    .dest-pin {
+      position: absolute;
+      top: 22%;
+      left: 62%;
+      font-size: 24px;
+    }
+    .map-eta {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      white-space: nowrap;
+    }
+
+    /* Ride bottom sheet */
+    .ride-sheet {
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 20px 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
       flex-shrink: 0;
     }
-    .flow-connector {
-      width: 2px;
-      flex: 1;
-      min-height: 24px;
-      background: linear-gradient(to bottom, var(--pink), #e2e4ef);
-      margin: 2px 0;
+    .ride-sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: #e0e0e0;
+      border-radius: 2px;
+      margin: 0 auto 14px;
     }
-    .flow-content {
-      padding-bottom: 20px;
-      flex: 1;
+    .driver-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .flow-content h3 { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
-    .flow-content p  { font-size: 12.5px; color: var(--mid); }
-
-    /* ── Open questions ──────────────────────────────── */
-    .oq-list { list-style: none; padding: 0; }
-    .oq-list li {
+    .driver-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .driver-info { flex: 1; }
+    .driver-name { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+    .driver-sub  { font-size: 12px; color: #888; }
+    .driver-rating { font-size: 13px; color: #f59e0b; font-weight: 600; }
+    .ride-actions {
       display: flex;
       gap: 10px;
-      font-size: 13px;
-      color: var(--mid);
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f0f8;
-      align-items: flex-start;
+      margin-bottom: 14px;
     }
-    .oq-list li:last-child { border-bottom: none; }
-    .oq-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .ride-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #eee;
+      background: #f9f9f9;
+      font-size: 12px;
+      color: #555;
+      text-align: center;
+      cursor: pointer;
+    }
 
-    /* ── System design pills ─────────────────────────── */
-    .pill-row {
+    /* Quest toast notification */
+    .quest-toast {
+      margin: 0 -20px;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #1a0533 0%, #2d0a4e 100%);
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .quest-toast::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ff00bf, #a855f7, #ff00bf);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .toast-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,0,191,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .toast-text { flex: 1; }
+    .toast-title { font-size: 13px; font-weight: 700; color: #fff; }
+    .toast-sub   { font-size: 11px; color: #c084fc; margin-top: 2px; }
+    .toast-arrow { font-size: 16px; color: #ff00bf; }
+
+    /* ═══════════════════════════════════════════
+       SCREEN 2 — Rewards Tab (Quest Hub)
+    ═══════════════════════════════════════════ */
+    .rewards-header {
+      background: #fff;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+    .rewards-header h2 { font-size: 22px; font-weight: 800; color: #1a1a1a; }
+
+    /* Points hero */
+    .points-hero {
+      background: linear-gradient(135deg, #1a0533 0%, #3b0764 50%, #1a0533 100%);
+      margin: 0 20px 0;
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .points-hero::after {
+      content: '⭐';
+      position: absolute;
+      font-size: 80px;
+      opacity: 0.08;
+      right: -10px;
+      top: -10px;
+    }
+    .points-label { font-size: 12px; color: #c084fc; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .points-value { font-size: 42px; font-weight: 800; color: #fff; line-height: 1.1; margin: 4px 0 8px; }
+    .points-sub   { font-size: 12px; color: #a78bfa; }
+
+    /* Points progress bar */
+    .pts-bar-wrap {
+      margin-top: 14px;
+    }
+    .pts-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #a78bfa;
+      margin-bottom: 6px;
+    }
+    .pts-bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .pts-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff00bf, #a855f7);
+      border-radius: 4px;
+      width: 52%;
+      position: relative;
+    }
+    .pts-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 16px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 4px;
+      animation: bar-glow 1.5s ease-in-out infinite;
+    }
+    @keyframes bar-glow {
+      0%,100% { opacity: 0.4; }
+      50%      { opacity: 1; }
+    }
+    .pts-bar-note { font-size: 11px; color: #a78bfa; margin-top: 6px; }
+
+    /* Week selector */
+    .week-banner {
+      margin: 16px 20px 0;
+      background: #fdf4ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .week-info { }
+    .week-label { font-size: 11px; color: #9333ea; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .week-title { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-top: 2px; }
+    .week-sub   { font-size: 12px; color: #888; margin-top: 1px; }
+    .week-dots  { display: flex; gap: 5px; }
+    .week-dot   { width: 28px; height: 8px; border-radius: 4px; background: #e9d5ff; }
+    .week-dot.done { background: #9333ea; }
+    .week-dot.active { background: linear-gradient(90deg, #9333ea, #ff00bf); }
+
+    /* Section title */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a1a;
+      padding: 18px 20px 10px;
+    }
+
+    /* Quest card */
+    .quest-card {
+      margin: 0 20px 12px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #f0f0f0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .quest-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .quest-card.completed { border-color: #d1fae5; background: #f0fdf4; }
+    .quest-card.locked    { opacity: 0.5; }
+
+    .quest-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 14px 10px;
+    }
+    .quest-cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .cat-onboarding { background: #ede9fe; }
+    .cat-partner    { background: #fef3c7; }
+    .cat-engage     { background: #fce7f3; }
+    .cat-done       { background: #d1fae5; }
+
+    .quest-info { flex: 1; }
+    .quest-cat  { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-bottom: 3px; }
+    .quest-name { font-size: 15px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+    .quest-desc { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.4; }
+    .quest-reward {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7c3aed;
+      margin-top: 6px;
+    }
+
+    .quest-status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .badge-new      { background: #ff00bf; color: #fff; }
+    .badge-done     { background: #10b981; color: #fff; }
+    .badge-progress { background: #f59e0b; color: #fff; }
+
+    .quest-progress-wrap {
+      padding: 0 14px 12px;
+    }
+    .quest-prog-track {
+      height: 5px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .quest-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff00bf, #a855f7);
+      border-radius: 3px;
+    }
+    .quest-prog-label { font-size: 11px; color: #999; }
+
+    /* Complete CTA */
+    .quest-cta {
+      margin: 0 14px 14px;
+      background: linear-gradient(90deg, #ff00bf, #9333ea);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      width: calc(100% - 28px);
+      cursor: pointer;
+      letter-spacing: 0.2px;
+    }
+    .quest-cta-done {
+      margin: 0 14px 14px;
+      background: #d1fae5;
+      color: #059669;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      width: calc(100% - 28px);
+      cursor: default;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREEN 3 — Quest Detail / Completion
+    ═══════════════════════════════════════════ */
+    .detail-header {
+      background: linear-gradient(135deg, #1a0533, #3b0764);
+      padding: 16px 20px 24px;
+      flex-shrink: 0;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #c084fc;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .detail-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+    .detail-cat   { font-size: 11px; font-weight: 700; color: #c084fc; text-transform: uppercase; letter-spacing: 1px; }
+    .detail-title { font-size: 22px; font-weight: 800; color: #fff; margin: 6px 0 4px; }
+    .detail-pts   { font-size: 14px; color: #c084fc; font-weight: 600; }
+
+    .detail-body { padding: 20px; }
+    .detail-desc-box {
+      background: #fdf4ff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .detail-desc-box p { font-size: 14px; color: #555; line-height: 1.6; }
+
+    .steps-title { font-size: 14px; font-weight: 700; color: #1a1a1a; margin-bottom: 10px; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f3e8ff;
+      color: #7c3aed;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-num.done { background: #d1fae5; color: #059669; }
+    .step-text { font-size: 14px; color: #333; }
+    .step-text.done { text-decoration: line-through; color: #999; }
+
+    .complete-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #ff00bf, #9333ea);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 4px 16px rgba(255,0,191,0.3);
+      letter-spacing: 0.3px;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREEN 4 — Quest Completion Celebration
+    ═══════════════════════════════════════════ */
+    .celebrate-screen {
+      flex: 1;
+      background: linear-gradient(160deg, #1a0533 0%, #3b0764 50%, #1a0533 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .confetti-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .confetti-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: confetti-fall 3s ease-in-out infinite;
+    }
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(820px) rotate(720deg); opacity: 0; }
+    }
+    .celebrate-badge {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff00bf, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(255,0,191,0.5);
+      animation: badge-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes badge-pop {
+      0%   { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+    .celebrate-title { font-size: 28px; font-weight: 800; color: #fff; text-align: center; }
+    .celebrate-sub   { font-size: 15px; color: #c084fc; text-align: center; margin-top: 8px; line-height: 1.5; }
+
+    .pts-earned-chip {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
+      padding: 10px 24px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
       gap: 8px;
     }
-    .pill {
-      background: #f0f0fa;
-      color: var(--mid);
+    .pts-earned-chip span { font-size: 22px; font-weight: 800; color: #ff00bf; }
+    .pts-earned-chip p    { font-size: 14px; color: #e9d5ff; font-weight: 600; }
+
+    .weekly-progress-wrap { width: 100%; margin: 16px 0; }
+    .wp-label { font-size: 12px; color: #a78bfa; text-align: center; margin-bottom: 8px; }
+    .wp-track {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .wp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff00bf, #a855f7);
+      border-radius: 5px;
+      width: 66%;
+    }
+    .wp-quests { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+    .wq-chip {
+      padding: 6px 14px;
       border-radius: 20px;
-      padding: 5px 14px;
       font-size: 12px;
       font-weight: 600;
-      border: 1px solid #ddddf0;
     }
-    .pill.active { background: #ffe0f7; color: var(--pink); border-color: #f5aaee; }
+    .wq-done    { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .wq-pending { background: rgba(255,255,255,0.08); color: #a78bfa; }
 
-    /* ── Footer ──────────────────────────────────────── */
-    footer {
-      background: var(--dark);
-      color: rgba(255,255,255,0.4);
-      text-align: center;
-      padding: 20px;
-      font-size: 12px;
+    .leaderboard-tease {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      width: 100%;
+      margin-top: 4px;
     }
-    footer span { color: var(--pink); }
+    .lb-title { font-size: 12px; color: #a78bfa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .lb-row { display: flex; align-items: center; justify-content: space-between; }
+    .lb-rank { font-size: 20px; font-weight: 800; color: #fff; }
+    .lb-sub  { font-size: 12px; color: #c084fc; }
+
+    .celebrate-cta {
+      width: 100%;
+      padding: 16px;
+      background: #fff;
+      color: #7c3aed;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREEN 5 — Weekly Payout
+    ═══════════════════════════════════════════ */
+    .payout-screen {
+      flex: 1;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .payout-hero {
+      background: linear-gradient(135deg, #059669, #047857);
+      padding: 32px 24px 28px;
+      text-align: center;
+    }
+    .payout-icon   { font-size: 56px; margin-bottom: 12px; }
+    .payout-title  { font-size: 26px; font-weight: 800; color: #fff; }
+    .payout-amount { font-size: 48px; font-weight: 800; color: #fff; margin: 8px 0; letter-spacing: -1px; }
+    .payout-sub    { font-size: 14px; color: rgba(255,255,255,0.7); }
+    .payout-body   { padding: 24px 20px; flex: 1; }
+    .payout-card   {
+      background: #f0fdf4;
+      border: 1px solid #d1fae5;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .payout-card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .payout-card-row:last-child { margin-bottom: 0; }
+    .pc-label { font-size: 13px; color: #555; }
+    .pc-value { font-size: 14px; font-weight: 700; color: #059669; }
+    .divider { height: 1px; background: #e5e7eb; margin: 12px 0; }
+    .next-week-cta {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #ff00bf, #9333ea);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 16px rgba(255,0,191,0.3);
+    }
+
+    /* ── Priority tag ── */
+    .p-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .p0 { background: #fee2e2; color: #dc2626; }
+    .p1 { background: #fef3c7; color: #d97706; }
+    .p2 { background: #dbeafe; color: #2563eb; }
   </style>
 </head>
 <body>
 
-<!-- ══════════════════ HERO ══════════════════ -->
-<header>
-  <div class="hero-label">Product Spec · v4</div>
-  <h1>Rider Quest <span>v4</span></h1>
-  <p class="hero-sub">
-    A gamified, action-based quest system that rewards new and resurrected riders
-    for discovering Lyft's features — driving long-term retention and loyalty.
-  </p>
-  <div class="meta-row">
-    <span><strong>Author:</strong> Shruti Keoliya</span>
-    <span><strong>Contributors:</strong> Krystin Li · Robyn Bald · Ugur Ozturk · Angie Ngo</span>
-    <span><strong>Scope:</strong> First 28 days post activation / resurrection</span>
-  </div>
-</header>
+<div class="proto-header">
+  <h1>Rider Quest — Lyft App Prototype</h1>
+  <p>Click a screen below to preview each flow &nbsp;·&nbsp; Scroll within the phone to see more</p>
+</div>
 
-<!-- ══════════════════ MAIN ══════════════════ -->
-<main>
+<div class="screen-nav">
+  <button class="active" onclick="showScreen(1, this)">1 · In-Ride Notification</button>
+  <button onclick="showScreen(2, this)">2 · Rewards / Quest Hub</button>
+  <button onclick="showScreen(3, this)">3 · Quest Detail</button>
+  <button onclick="showScreen(4, this)">4 · Quest Complete!</button>
+  <button onclick="showScreen(5, this)">5 · Weekly Cash Payout</button>
+</div>
 
-  <!-- ── PERSONAS ───────────────────────── -->
-  <div class="section-label">Who We're Building For</div>
-  <div class="personas">
-    <div class="persona persona-a">
-      <h3>🚗 Eager Switcher</h3>
-      <p>New rider from Uber seeking best deals. Wants comprehensive Lyft benefits without disrupting their normal ride flow.</p>
-    </div>
-    <div class="persona persona-b">
-      <h3>🎮 Gamification Junkie</h3>
-      <p>New or resurrected rider maximising points. Wants a feel-good, easy-to-understand experience — actions = rewards.</p>
-    </div>
-    <div class="persona persona-c">
-      <h3>🧟 Resurrected Zombie</h3>
-      <p>Returning rider who wants to discover new features. Wants personalised, quick-to-complete quests that respect their preferences.</p>
-    </div>
-    <div class="persona persona-d">
-      <h3>🏢 Lyft Employee</h3>
-      <p>Needs a plug-and-play quest system tied to TNT, easy to A/B test, connected to broader Loyalty program objectives.</p>
-    </div>
-  </div>
+<div class="phone">
+  <div class="phone-inner">
 
-  <!-- ── CONTEXT ─────────────────────────── -->
-  <div class="section-label">Context & Why Now</div>
-  <div class="card two">
-    <div class="card-icon icon-purple">📖</div>
-    <h2>Background</h2>
-    <ul>
-      <li>Original Rider Quest launched <strong>2020</strong>; resuscitation attempted <strong>2023</strong>, deprioritized due to reorg.</li>
-      <li>v1–v2 showed impact on product adoption but growth was flat on Rides; quests were buried in the Rewards tab.</li>
-      <li>v3 aimed at "action-based" rewards — v4 accelerates that vision with a full points-to-cash system.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <div class="card-icon icon-pink">💡</div>
-    <h2>Why Test Now</h2>
-    <ul>
-      <li>Lyft is more feature-rich: partner linkages, Lyft Cash, LCR, Price Lock.</li>
-      <li>TTG-only offer tested for ELC riders was <strong>less efficient than RE</strong> — hypothesis: riders want a variety of rewards.</li>
-      <li>Quest system can act as a <strong>testbed for future Loyalty program perks</strong>.</li>
-    </ul>
-  </div>
+    <!-- ── Status Bar ── -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="notch"></div>
+      <span>●●●  ▲ 100%</span>
+    </div>
 
-  <!-- ── GOALS ──────────────────────────── -->
-  <div class="section-label">Goals & Metrics</div>
-  <div class="card">
-    <div class="card-icon icon-green">🎯</div>
-    <h2>P0 — Primary Goals</h2>
-    <div class="metrics">
-      <div class="metric-box"><div class="val">D1</div><div class="lbl">Retention</div></div>
-      <div class="metric-box"><div class="val">D7</div><div class="lbl">Retention</div></div>
-      <div class="metric-box"><div class="val">D14</div><div class="lbl">Retention</div></div>
-      <div class="metric-box"><div class="val">D21</div><div class="lbl">Retention</div></div>
-      <div class="metric-box"><div class="val">D28</div><div class="lbl">Retention</div></div>
-      <div class="metric-box"><div class="val">D60</div><div class="lbl">Retention</div></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-icon icon-blue">📊</div>
-    <h2>P1 — Secondary Goals</h2>
-    <ul>
-      <li>Quest completion rate</li>
-      <li>Exposures per quest</li>
-      <li>Feature adoption across partner linkages, notifications, shortcuts</li>
-    </ul>
-    <br/>
-    <h2 style="margin-bottom:10px;">🚧 Guardrail Metrics</h2>
-    <div class="pill-row">
-      <span class="pill">Rides</span>
-      <span class="pill">Bookings</span>
-      <span class="pill">PBET</span>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-icon icon-orange">🏆</div>
-    <h2>What's New in v4</h2>
-    <ul>
-      <li><strong>Weekly quests</strong> — 3 quests per week, refresh every Sunday</li>
-      <li><strong>Points system</strong> — progress bar fills as actions complete</li>
-      <li><strong>Auto cash-out</strong> — points convert to Lyft Cash at week end</li>
-      <li><strong>28-day window</strong> — 4 weeks of progressive challenges</li>
-      <li><strong>Personalized</strong> — quests tailored to rider history</li>
-    </ul>
-  </div>
+    <!-- ═══════════════════════════════
+         SCREEN 1 · In-Ride Notification
+    ═══════════════════════════════════ -->
+    <div class="screen active" id="screen-1">
+      <div class="ride-map">
+        <svg class="map-roads" viewBox="0 0 375 340" xmlns="http://www.w3.org/2000/svg">
+          <!-- Street grid -->
+          <rect width="375" height="340" fill="#e8f4e8"/>
+          <!-- Horizontal roads -->
+          <rect x="0" y="60" width="375" height="12" fill="#fff" opacity="0.6"/>
+          <rect x="0" y="130" width="375" height="10" fill="#fff" opacity="0.6"/>
+          <rect x="0" y="200" width="375" height="12" fill="#fff" opacity="0.6"/>
+          <rect x="0" y="270" width="375" height="10" fill="#fff" opacity="0.6"/>
+          <!-- Vertical roads -->
+          <rect x="55" y="0" width="10" height="340" fill="#fff" opacity="0.6"/>
+          <rect x="140" y="0" width="12" height="340" fill="#fff" opacity="0.6"/>
+          <rect x="230" y="0" width="10" height="340" fill="#fff" opacity="0.6"/>
+          <rect x="310" y="0" width="12" height="340" fill="#fff" opacity="0.6"/>
+          <!-- Route highlight -->
+          <polyline points="190,190 190,130 230,130 230,65 310,65" fill="none" stroke="#ff00bf" stroke-width="4" stroke-dasharray="8,4" opacity="0.8"/>
+          <!-- Blocks (buildings) -->
+          <rect x="70" y="20" width="60" height="35" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="155" y="20" width="65" height="35" rx="4" fill="#c8dfc8" opacity="0.8"/>
+          <rect x="245" y="20" width="55" height="35" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="70" y="80" width="60" height="44" rx="4" fill="#c8dfc8" opacity="0.8"/>
+          <rect x="155" y="80" width="65" height="44" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="245" y="80" width="55" height="44" rx="4" fill="#c8dfc8" opacity="0.8"/>
+          <rect x="70" y="145" width="60" height="48" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="245" y="145" width="55" height="48" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="70" y="215" width="60" height="48" rx="4" fill="#c8dfc8" opacity="0.8"/>
+          <rect x="155" y="215" width="65" height="48" rx="4" fill="#d4e8d4" opacity="0.8"/>
+          <rect x="245" y="215" width="55" height="48" rx="4" fill="#c8dfc8" opacity="0.8"/>
+        </svg>
+        <div class="map-eta">🕐 &nbsp;Arriving in 8 min</div>
+        <div class="car-pin">🚗</div>
+        <div class="dest-pin">📍</div>
+      </div>
 
-  <!-- ── QUEST CATEGORIES ───────────────── -->
-  <div class="section-label">Quest Design</div>
-  <div class="card full">
-    <div class="card-icon icon-purple">🗺️</div>
-    <h2>Quest Categories <span class="badge p0">P0</span></h2>
-    <table class="quest-table">
-      <thead>
-        <tr>
-          <th>Category</th>
-          <th>Example Quests</th>
-          <th>Impact for Lyft</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="quest-category">🧑 Onboarding Actions</td>
-          <td>Add a profile photo · Enable notifications · Add a ride shortcut</td>
-          <td>Enables push channel; reduces friction on future rides</td>
-        </tr>
-        <tr>
-          <td class="quest-category">🤝 Partner Linking</td>
-          <td>Link DoorDash · Link United Airlines · Link Hilton Honors</td>
-          <td>Deepens ecosystem lock-in; grows partnership revenue</td>
-        </tr>
-        <tr>
-          <td class="quest-category">💬 Engagement Actions</td>
-          <td>Refer a friend · Redeem ad-based reward · Donate · Use Lyft Cash · Enroll in Lyft Cash Rewards</td>
-          <td>Viral growth; Lyft Cash stickiness; long-term engagement</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+      <div class="ride-sheet">
+        <div class="ride-sheet-handle"></div>
+        <div class="driver-row">
+          <div class="driver-avatar">👨</div>
+          <div class="driver-info">
+            <div class="driver-name">Marcus T.</div>
+            <div class="driver-sub">Toyota Camry · ABC 1234</div>
+          </div>
+          <div class="driver-rating">⭐ 4.96</div>
+        </div>
+        <div class="ride-actions">
+          <div class="ride-btn">💬 Message</div>
+          <div class="ride-btn">📞 Call</div>
+          <div class="ride-btn">🛡️ Safety</div>
+        </div>
 
-  <!-- ── WEEK TIMELINE ──────────────────── -->
-  <div class="section-label">Progressive Difficulty — 28-Day Arc</div>
-  <div class="timeline">
-    <div class="week-card week-1">
-      <span class="week-badge wbadge-1">Week 1</span>
-      <h3>Build Trust</h3>
-      <p>Very easy quests. Focus on onboarding actions. High completion expected. Reward generously.</p>
-    </div>
-    <div class="week-card week-2">
-      <span class="week-badge wbadge-2">Week 2</span>
-      <h3>Explore Features</h3>
-      <p>Moderate difficulty. Mix of onboarding and partner linking quests. Reward for discovery.</p>
-    </div>
-    <div class="week-card week-3">
-      <span class="week-badge wbadge-3">Week 3</span>
-      <h3>Deepen Engagement</h3>
-      <p>Higher effort required. Engagement actions surface. Riders see the Lyft ecosystem.</p>
-    </div>
-    <div class="week-card week-4">
-      <span class="week-badge wbadge-4">Week 4</span>
-      <h3>Challenge & Convert</h3>
-      <p>Hardest quests. Full ecosystem coverage. Points cash-out. Rider transitions to Loyalty.</p>
-    </div>
-  </div>
-
-  <!-- ── UX FLOW ─────────────────────────── -->
-  <div class="section-label">User Experience Flow</div>
-  <div class="card">
-    <div class="card-icon icon-pink">🔄</div>
-    <h2>Surfacing & Activation</h2>
-    <div class="flow-steps">
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">1</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>In-Ride Message <span class="badge p0">P0</span></h3>
-          <p>After activation/resurrection, rider receives Rider Quest intro during a ride — does <em>not</em> block the Golden Path.</p>
+        <!-- P0 Quest Toast -->
+        <div class="quest-toast" onclick="showScreen(2, document.querySelectorAll('.screen-nav button')[1])">
+          <div class="toast-icon">🏆</div>
+          <div class="toast-text">
+            <div class="toast-title">You unlocked Rider Quests!</div>
+            <div class="toast-sub">Earn Lyft Cash this week — 3 quests available</div>
+          </div>
+          <div class="toast-arrow">›</div>
         </div>
       </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">2</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>Weekly Push / Email <span class="badge p0">P0</span></h3>
-          <p>Every week riders are notified that fresh quests are available. Reinforces habit formation.</p>
+
+      <div class="tab-bar">
+        <div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div>
+        <div class="tab"><div class="tab-icon">🚗</div><div class="tab-label">Activity</div></div>
+        <div class="tab active"><div class="tab-icon">⭐</div><div class="tab-label">Rewards</div><div class="tab-badge">3</div></div>
+        <div class="tab"><div class="tab-icon">👤</div><div class="tab-label">Account</div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         SCREEN 2 · Rewards / Quest Hub
+    ═══════════════════════════════════ -->
+    <div class="screen" id="screen-2">
+      <div class="rewards-header">
+        <h2>Rewards</h2>
+      </div>
+
+      <div class="scroll-area">
+        <!-- Points hero -->
+        <div style="padding: 0 20px;">
+          <div class="points-hero">
+            <div class="points-label">Your Points Balance</div>
+            <div class="points-value">1,240</div>
+            <div class="points-sub">≈ $6.20 Lyft Cash at week's end</div>
+            <div class="pts-bar-wrap">
+              <div class="pts-bar-labels">
+                <span>0 pts</span>
+                <span>🎯 Week goal: 2,400 pts</span>
+                <span>2,400</span>
+              </div>
+              <div class="pts-bar-track">
+                <div class="pts-bar-fill"></div>
+              </div>
+              <div class="pts-bar-note">Complete 2 more quests to reach your weekly goal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Week indicator -->
+        <div class="week-banner">
+          <div class="week-info">
+            <div class="week-label">Week 1 of 4 · Active</div>
+            <div class="week-title">Your Quest Journey</div>
+            <div class="week-sub">Resets Sunday · 4 days left</div>
+          </div>
+          <div class="week-dots">
+            <div class="week-dot active"></div>
+            <div class="week-dot"></div>
+            <div class="week-dot"></div>
+            <div class="week-dot"></div>
+          </div>
+        </div>
+
+        <div class="section-title">This Week's Quests <span style="font-size:12px;font-weight:400;color:#888">(3 of 3)</span></div>
+
+        <!-- Quest 1 — Completed -->
+        <div class="quest-card completed">
+          <div class="quest-card-top">
+            <div class="quest-cat-icon cat-done">✅</div>
+            <div class="quest-info">
+              <div class="quest-cat">Onboarding</div>
+              <div class="quest-name">Add a Profile Photo</div>
+              <div class="quest-desc">Help drivers recognize you before pickup.</div>
+              <div class="quest-reward">⭐ +400 pts earned</div>
+            </div>
+            <div class="quest-status-badge badge-done">Done</div>
+          </div>
+          <button class="quest-cta-done">✓ Quest Complete</button>
+        </div>
+
+        <!-- Quest 2 — In Progress -->
+        <div class="quest-card" onclick="showScreen(3, document.querySelectorAll('.screen-nav button')[2])">
+          <div class="quest-card-top">
+            <div class="quest-cat-icon cat-partner">🤝</div>
+            <div class="quest-info">
+              <div class="quest-cat">Partner Linking</div>
+              <div class="quest-name">Link Your Delta SkyMiles</div>
+              <div class="quest-desc">Earn miles on every Lyft ride automatically.</div>
+              <div class="quest-reward">⭐ +600 pts</div>
+            </div>
+            <div class="quest-status-badge badge-progress">In Progress</div>
+          </div>
+          <div class="quest-progress-wrap">
+            <div class="quest-prog-track">
+              <div class="quest-prog-fill" style="width:50%"></div>
+            </div>
+            <div class="quest-prog-label">Account connected · Verify to complete</div>
+          </div>
+          <button class="quest-cta">Tap to Complete →</button>
+        </div>
+
+        <!-- Quest 3 — New -->
+        <div class="quest-card">
+          <div class="quest-card-top">
+            <div class="quest-cat-icon cat-engage">🎁</div>
+            <div class="quest-info">
+              <div class="quest-cat">Engagement</div>
+              <div class="quest-name">Refer a Friend</div>
+              <div class="quest-desc">Share your code and get credit when they take their first ride.</div>
+              <div class="quest-reward">⭐ +800 pts</div>
+            </div>
+            <div class="quest-status-badge badge-new">New</div>
+          </div>
+          <button class="quest-cta">Start Quest →</button>
+        </div>
+
+        <div style="height: 16px;"></div>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div>
+        <div class="tab"><div class="tab-icon">🚗</div><div class="tab-label">Activity</div></div>
+        <div class="tab active"><div class="tab-icon">⭐</div><div class="tab-label">Rewards</div><div class="tab-badge">2</div></div>
+        <div class="tab"><div class="tab-icon">👤</div><div class="tab-label">Account</div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         SCREEN 3 · Quest Detail
+    ═══════════════════════════════════ -->
+    <div class="screen" id="screen-3">
+      <div class="detail-header">
+        <div class="back-btn" onclick="showScreen(2, document.querySelectorAll('.screen-nav button')[1])">
+          ‹ &nbsp;Back to Quests
+        </div>
+        <div class="detail-icon-wrap">🤝</div>
+        <div class="detail-cat">Partner Linking &nbsp;·&nbsp; Week 1</div>
+        <div class="detail-title">Link Your Delta SkyMiles</div>
+        <div class="detail-pts">⭐ Earn 600 points · ≈ $3.00 Lyft Cash</div>
+      </div>
+
+      <div class="scroll-area">
+        <div class="detail-body">
+          <div class="detail-desc-box">
+            <p>Connect your Delta SkyMiles account to automatically earn miles on every Lyft ride — no extra steps needed after linking.</p>
+          </div>
+
+          <div class="steps-title">Steps to complete</div>
+
+          <div class="step-row">
+            <div class="step-num done">✓</div>
+            <div class="step-text done">Sign in to your Delta SkyMiles account</div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">2</div>
+            <div class="step-text">Verify your account by taking a ride</div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">3</div>
+            <div class="step-text">Miles credited automatically after each ride</div>
+          </div>
+
+          <div style="background:#fdf4ff; border-radius:12px; padding:14px; margin-top:16px; border: 1px solid #e9d5ff;">
+            <div style="font-size:12px; font-weight:700; color:#7c3aed; margin-bottom:6px;">Why this matters to you</div>
+            <div style="font-size:13px; color:#555; line-height:1.5;">Every Lyft ride to the airport earns you SkyMiles with zero extra effort. You'll earn miles for life, not just this week.</div>
+          </div>
+
+          <div style="background:#fff7ed; border-radius:12px; padding:14px; margin-top:12px; border: 1px solid #fed7aa;">
+            <div style="font-size:12px; font-weight:700; color:#d97706; margin-bottom:4px;">⏳ Expires in 4 days</div>
+            <div style="font-size:12px; color:#78716c;">Quests refresh every Sunday. Complete this quest before the reset to earn your points.</div>
+          </div>
+
+          <button class="complete-btn" onclick="showScreen(4, document.querySelectorAll('.screen-nav button')[3])">
+            Complete Quest — Earn 600 pts
+          </button>
         </div>
       </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">3</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>Rewards Tab Badging <span class="badge p2">P2</span></h3>
-          <p>Badge on Rewards tab when quests or rewards are pending — quick visual cue for gamification junkies.</p>
-        </div>
+
+      <div class="tab-bar">
+        <div class="tab"><div class="tab-icon">🏠</div><div class="tab-label">Home</div></div>
+        <div class="tab"><div class="tab-icon">🚗</div><div class="tab-label">Activity</div></div>
+        <div class="tab active"><div class="tab-icon">⭐</div><div class="tab-label">Rewards</div><div class="tab-badge">2</div></div>
+        <div class="tab"><div class="tab-icon">👤</div><div class="tab-label">Account</div></div>
       </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">4</div></div>
-        <div class="flow-content">
-          <h3>One-Click Completion <span class="badge p2">P2</span></h3>
-          <p>Quests completable without navigating away from Rewards tab — frictionless experience.</p>
+    </div>
+
+    <!-- ═══════════════════════════════
+         SCREEN 4 · Quest Complete!
+    ═══════════════════════════════════ -->
+    <div class="screen" id="screen-4">
+      <div class="celebrate-screen">
+        <!-- Confetti -->
+        <div class="confetti-bg" id="confetti"></div>
+
+        <div class="celebrate-badge">🏆</div>
+        <div class="celebrate-title">Quest Complete!</div>
+        <div class="celebrate-sub">You linked Delta SkyMiles.<br/>Points are on their way.</div>
+
+        <div class="pts-earned-chip">
+          <span>+600</span>
+          <p>points earned this quest</p>
+        </div>
+
+        <div class="weekly-progress-wrap">
+          <div class="wp-label">Week 1 Progress — 2 of 3 quests done</div>
+          <div class="wp-track">
+            <div class="wp-fill"></div>
+          </div>
+          <div class="wp-quests">
+            <div class="wq-chip wq-done">✓ Photo</div>
+            <div class="wq-chip wq-done">✓ Delta</div>
+            <div class="wq-chip wq-pending">Refer Friend</div>
+          </div>
+        </div>
+
+        <div class="leaderboard-tease">
+          <div class="lb-title">Your rank this week</div>
+          <div class="lb-row">
+            <div>
+              <div class="lb-rank">Top 28%</div>
+              <div class="lb-sub">of riders in your area</div>
+            </div>
+            <div style="font-size:28px;">📈</div>
+          </div>
+        </div>
+
+        <button class="celebrate-cta" onclick="showScreen(2, document.querySelectorAll('.screen-nav button')[1])">
+          Back to Quests
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         SCREEN 5 · Weekly Cash Payout
+    ═══════════════════════════════════ -->
+    <div class="screen" id="screen-5">
+      <div class="payout-screen">
+        <div class="payout-hero">
+          <div class="payout-icon">💰</div>
+          <div class="payout-title">Week 1 Complete!</div>
+          <div class="payout-amount">$8.00</div>
+          <div class="payout-sub">Lyft Cash deposited to your Wallet</div>
+        </div>
+        <div class="payout-body">
+          <div class="payout-card">
+            <div style="font-size:13px; font-weight:700; color:#1a1a1a; margin-bottom:12px;">This week's earnings</div>
+            <div class="payout-card-row">
+              <div class="pc-label">✅ Add Profile Photo</div>
+              <div class="pc-value">+400 pts</div>
+            </div>
+            <div class="payout-card-row">
+              <div class="pc-label">✅ Link Delta SkyMiles</div>
+              <div class="pc-value">+600 pts</div>
+            </div>
+            <div class="payout-card-row">
+              <div class="pc-label">✅ Refer a Friend</div>
+              <div class="pc-value">+800 pts</div>
+            </div>
+            <div class="divider"></div>
+            <div class="payout-card-row">
+              <div class="pc-label" style="font-weight:700;color:#1a1a1a">Total Points</div>
+              <div class="pc-value" style="font-size:16px">1,800 pts</div>
+            </div>
+            <div class="payout-card-row">
+              <div class="pc-label" style="font-weight:700;color:#1a1a1a">Lyft Cash</div>
+              <div class="pc-value" style="font-size:16px">$8.00</div>
+            </div>
+          </div>
+
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:14px; margin-bottom:12px;">
+            <div style="font-size:13px; font-weight:700; color:#1d4ed8; margin-bottom:4px;">Week 2 is harder — and worth more</div>
+            <div style="font-size:12px; color:#3b82f6; line-height:1.5;">Next week's quests are more challenging, but you can earn up to $15.00 Lyft Cash. See what's coming Sunday.</div>
+          </div>
+
+          <button class="next-week-cta">
+            Start Week 2 Quests — Sunday →
+          </button>
         </div>
       </div>
     </div>
-  </div>
-  <div class="card">
-    <div class="card-icon icon-green">💰</div>
-    <h2>Redemption Flow</h2>
-    <div class="flow-steps">
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">1</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>Auto-Completion <span class="badge p0">P0</span></h3>
-          <p>Quest completion triggers automatically — no rider action needed to claim.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">2</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>Points Progress Bar <span class="badge p1">P1</span></h3>
-          <p>Visual bar fills as quests complete. Comms sent at key milestones to celebrate progress.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">3</div><div class="flow-connector"></div></div>
-        <div class="flow-content">
-          <h3>Weekly Cash-Out <span class="badge p0">P0</span></h3>
-          <p>Points auto-convert to Lyft Cash and deposit in Wallet at end of each week.</p>
-        </div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-line"><div class="flow-dot">4</div></div>
-        <div class="flow-content">
-          <h3>Leaderboard Prompt <span class="badge p2">P2</span></h3>
-          <p>Rider shown if they finished top/bottom of completions — encourages next week's participation.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-icon icon-orange">⚙️</div>
-    <h2>System Design</h2>
-    <ul>
-      <li><strong>TNT Connected</strong> <span class="badge p0">P0</span> — quests plugged into testing infrastructure</li>
-      <li><strong>A/B Testable</strong> <span class="badge p0">P0</span> — every quest independently testable</li>
-      <li><strong>Leverage Existing IOs</strong> <span class="badge p1">P1</span> — minimize net-new engineering lift</li>
-      <li><strong>Loyalty Bridge</strong> <span class="badge p1">P1</span> — quests designed to transition into Loyalty features post-28D</li>
-    </ul>
-    <br/>
-    <div class="pill-row">
-      <span class="pill active">TNT</span>
-      <span class="pill active">A/B Test</span>
-      <span class="pill">Existing IOs</span>
-      <span class="pill">Loyalty Bridge</span>
-      <span class="pill">Personalization</span>
-    </div>
-  </div>
 
-  <!-- ── OPEN QUESTIONS ─────────────────── -->
-  <div class="section-label">Open Questions</div>
-  <div class="card full">
-    <div class="card-icon icon-blue">❓</div>
-    <h2>Open Questions</h2>
-    <ul class="oq-list">
-      <li>
-        <span class="oq-icon">📍</span>
-        <span><strong>Rewards Tab Placement:</strong> Should the Rewards tab move to the bottom nav (next to "You") for the first 28 days to increase quest exposure? <em>Pros:</em> Higher visibility; tab could revert to Loyalty features after 28D. <em>Cons:</em> Requires Rider Design alignment + toggle triggers.</span>
-      </li>
-      <li>
-        <span class="oq-icon">🤝</span>
-        <span><strong>System Interactions:</strong> How does Rider Quest interact with — <strong>Loyalty</strong>, <strong>RE</strong>, <strong>Lyft Business</strong>, <strong>Airports</strong>, and <strong>Partnerships</strong>? (TBD)</span>
-      </li>
-    </ul>
-  </div>
+  </div><!-- /phone-inner -->
+</div><!-- /phone -->
 
-  <!-- ── OUT OF SCOPE ───────────────────── -->
-  <div class="section-label">Out of Scope</div>
-  <div class="card full">
-    <div class="card-icon icon-orange">🚫</div>
-    <h2>Out of Scope</h2>
-    <p>Rider Quests <strong>beyond the first 28 days</strong> of Rider Activation or Resurrection are explicitly out of scope for this version. The post-28D experience will be addressed by the Loyalty program.</p>
-  </div>
+<script>
+  function showScreen(n, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.screen-nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + n).classList.add('active');
+    if (btn) btn.classList.add('active');
+    // Reset scroll
+    const sa = document.querySelector('#screen-' + n + ' .scroll-area');
+    if (sa) sa.scrollTop = 0;
+  }
 
-</main>
-
-<!-- ══════════════════ FOOTER ══════════════════ -->
-<footer>
-  Rider Quest <span>v4</span> · Internal Product Spec · Shruti Keoliya et al. · Lyft
-</footer>
+  // Confetti for screen 4
+  (function() {
+    const colors = ['#ff00bf','#a855f7','#fbbf24','#34d399','#60a5fa','#f87171'];
+    const container = document.getElementById('confetti');
+    for (let i = 0; i < 28; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'confetti-dot';
+      dot.style.background = colors[i % colors.length];
+      dot.style.left = (Math.random() * 100) + '%';
+      dot.style.top = (Math.random() * -200) + 'px';
+      dot.style.animationDelay = (Math.random() * 3) + 's';
+      dot.style.animationDuration = (2 + Math.random() * 2) + 's';
+      dot.style.width = dot.style.height = (5 + Math.random() * 8) + 'px';
+      container.appendChild(dot);
+    }
+  })();
+</script>
 
 </body>
 </html>
