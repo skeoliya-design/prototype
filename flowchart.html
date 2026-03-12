@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campaign Creation Flow Chart</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #22222e;
+      --border: #2e2e3e;
+      --pink: #ff00bf;
+      --purple: #9333ea;
+      --purple-light: #a855f7;
+      --violet: #7c3aed;
+      --text: #f0f0f8;
+      --text-muted: #888;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Top header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .header-title { font-size: 18px; font-weight: 700; }
+    .header-sub   { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .header-badge {
+      background: rgba(255,0,191,0.12);
+      border: 1px solid rgba(255,0,191,0.3);
+      color: var(--pink);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 12px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .legend-shape {
+      flex-shrink: 0;
+      border: 2px solid currentColor;
+    }
+    .legend-shape.oval    { width: 28px; height: 16px; border-radius: 50%; }
+    .legend-shape.rect    { width: 24px; height: 14px; border-radius: 4px; }
+    .legend-shape.diamond {
+      width: 16px; height: 16px;
+      transform: rotate(45deg);
+      border-radius: 3px;
+    }
+    .legend-shape.doc     {
+      width: 22px; height: 16px;
+      border-radius: 4px 4px 0 0;
+      position: relative;
+    }
+    .legend-shape.doc::after {
+      content: '';
+      position: absolute;
+      bottom: -5px; left: -1px; right: -1px;
+      height: 5px;
+      border: inherit;
+      border-top: none;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* ── Main canvas area ── */
+    .canvas-wrap {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    .canvas-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+    .canvas-wrap::-webkit-scrollbar-track { background: var(--bg); }
+    .canvas-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .canvas {
+      width: 1400px;
+      min-height: 2400px;
+      position: relative;
+      padding: 40px;
+    }
+
+    /* ── SVG connector layer ── */
+    .connector-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* ── Nodes ── */
+    .node {
+      position: absolute;
+      cursor: pointer;
+      transition: filter 0.2s, transform 0.15s;
+    }
+    .node:hover { filter: brightness(1.15); transform: scale(1.02); }
+    .node.highlighted { filter: brightness(1.3); }
+    .node.dimmed { filter: brightness(0.45); }
+
+    /* START / END ovals */
+    .node-start, .node-end {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50px;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .node-start {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      box-shadow: 0 0 24px rgba(255,0,191,0.4);
+      color: #fff;
+      padding: 14px 32px;
+    }
+    .node-end {
+      background: linear-gradient(135deg, var(--green), #059669);
+      box-shadow: 0 0 24px rgba(16,185,129,0.4);
+      color: #fff;
+      padding: 14px 32px;
+    }
+    .node-end-alt {
+      background: linear-gradient(135deg, var(--red), #dc2626);
+      box-shadow: 0 0 24px rgba(239,68,68,0.3);
+      color: #fff;
+      padding: 14px 32px;
+    }
+
+    /* Process rectangles */
+    .node-process {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .node-process.accent-pink  { border-color: rgba(255,0,191,0.5);  background: rgba(255,0,191,0.06); }
+    .node-process.accent-purple { border-color: rgba(147,51,234,0.5); background: rgba(147,51,234,0.06); }
+    .node-process.accent-blue  { border-color: rgba(59,130,246,0.5); background: rgba(59,130,246,0.06); }
+    .node-process.accent-amber { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.06); }
+    .node-process.accent-green { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.06); }
+
+    .np-icon { font-size: 18px; margin-bottom: 4px; }
+    .np-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .np-sub   { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+    .np-tag {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px; font-weight: 700;
+      margin-top: 5px;
+      width: fit-content;
+    }
+    .tag-auto    { background: rgba(59,130,246,0.2); color: #60a5fa; }
+    .tag-manual  { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .tag-review  { background: rgba(255,0,191,0.2); color: #f472b6; }
+    .tag-system  { background: rgba(147,51,234,0.2); color: #c084fc; }
+
+    /* Decision diamonds */
+    .node-decision-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .node-decision {
+      width: 100%;
+      height: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--amber);
+      background: rgba(245,158,11,0.08);
+      transform: rotate(45deg);
+      border-radius: 8px;
+      box-shadow: 0 0 16px rgba(245,158,11,0.15);
+    }
+    .node-decision-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+    .ndl-icon  { font-size: 16px; margin-bottom: 4px; }
+    .ndl-title { font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .ndl-sub   { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Edge labels ── */
+    .edge-label {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .el-yes  { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .el-no   { background: rgba(239,68,68,0.2);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .el-gray { background: rgba(120,120,160,0.2); color: #a0a0c0; border: 1px solid rgba(120,120,160,0.3); }
+    .el-pink { background: rgba(255,0,191,0.2); color: #f472b6; border: 1px solid rgba(255,0,191,0.3); }
+
+    /* ── Swim lane labels ── */
+    .lane-label {
+      position: absolute;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+    .lane-bg {
+      position: absolute;
+      border-right: 1px dashed var(--border);
+    }
+
+    /* ── Info panel (sidebar) ── */
+    .info-panel {
+      position: fixed;
+      right: 0; top: 0; bottom: 0;
+      width: 320px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px 20px;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      z-index: 100;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .info-panel.open { transform: translateX(0); }
+    .info-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 28px; height: 28px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 14px; color: var(--text-muted);
+    }
+    .info-close:hover { color: var(--text); }
+    .info-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: rgba(255,0,191,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+    .info-step { font-size: 11px; font-weight: 700; color: var(--pink); text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-title { font-size: 20px; font-weight: 800; }
+    .info-desc  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .info-section-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-checklist { display: flex; flex-direction: column; gap: 8px; }
+    .info-check-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 13px; line-height: 1.4;
+    }
+    .ic-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: rgba(255,0,191,0.15);
+      border: 1.5px solid rgba(255,0,191,0.4);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: var(--pink); font-weight: 700;
+    }
+    .info-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .info-pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-owner  { background: rgba(59,130,246,0.1); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
+    .pill-time   { background: rgba(245,158,11,0.1); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+    .pill-system { background: rgba(147,51,234,0.1); color: #c084fc; border-color: rgba(147,51,234,0.3); }
+    .info-divider { height: 1px; background: var(--border); }
+
+    /* ── Zoom controls ── */
+    .zoom-controls {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      display: flex; gap: 8px;
+      z-index: 90;
+    }
+    .zoom-btn {
+      width: 36px; height: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── Minimap ── */
+    .minimap {
+      position: fixed;
+      bottom: 24px; left: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+      z-index: 90;
+    }
+
+    /* ── Step counter indicator ── */
+    .step-counter {
+      position: fixed;
+      top: 110px; left: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      z-index: 90;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sc-title { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .sc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .sc-dot { width: 8px; height: 8px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">📣</div>
+    <div>
+      <div class="header-title">Campaign Creation Flow Chart</div>
+      <div class="header-sub">End-to-end process · Click any node to explore details</div>
+    </div>
+  </div>
+  <div class="header-badge">Interactive</div>
+</div>
+
+<!-- ── Legend ── -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-shape oval" style="color:var(--pink); border-color:var(--pink);"></div>
+    Start / End
+  </div>
+  <div class="legend-item">
+    <div class="legend-shape rect" style="color:var(--purple-light); border-color:var(--purple-light);"></div>
+    Process Step
+  </div>
+  <div class="legend-item">
+    <div class="legend-shape diamond" style="color:var(--amber); border-color:var(--amber);"></div>
+    Decision Point
+  </div>
+  <div class="legend-item" style="color:#60a5fa;">
+    <span style="font-size:16px;">━</span> Auto
+  </div>
+  <div class="legend-item" style="color:#fbbf24;">
+    <span style="font-size:16px;">┄</span> Manual
+  </div>
+  <span style="color:var(--text-muted); font-size:11px;">· Scroll &amp; pan the canvas · Click nodes for details</span>
+</div>
+
+<!-- ── Canvas ── -->
+<div class="canvas-wrap" id="canvasWrap">
+<div class="canvas" id="canvas">
+
+  <!-- SVG for connectors -->
+  <svg class="connector-svg" id="connectorSvg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-main"  markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#5a5a7a" />
+      </marker>
+      <marker id="arrow-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#34d399" />
+      </marker>
+      <marker id="arrow-red"   markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#f87171" />
+      </marker>
+      <marker id="arrow-pink"  markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#f472b6" />
+      </marker>
+      <marker id="arrow-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#fbbf24" />
+      </marker>
+    </defs>
+  </svg>
+
+  <!-- ═══════════════════════════════════════
+       ROW 1 — START
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-start" style="left:560px; top:40px; width:200px;"
+       onclick="openPanel('start')">
+    <div class="node-start">🚀 Create New Campaign</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 2 — Campaign Goal
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-goal" style="left:460px; top:160px; width:400px;"
+       onclick="openPanel('goal')">
+    <div class="node-process accent-pink">
+      <div class="np-icon">🎯</div>
+      <div class="np-title">Define Campaign Goal</div>
+      <div class="np-sub">Set primary objective: Awareness, Engagement, or Conversion. Goal drives the entire campaign configuration.</div>
+      <div class="np-tag tag-manual">Manual Input</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 3 — Campaign Type decision
+  ═══════════════════════════════════════ -->
+  <div class="node node-decision-wrap" id="n-type" style="left:510px; top:320px; width:300px; height:120px;"
+       onclick="openPanel('type')">
+    <div class="node-decision"></div>
+    <div class="node-decision-label">
+      <div class="ndl-icon">🔀</div>
+      <div class="ndl-title">Campaign Type</div>
+      <div class="ndl-sub">Which objective?</div>
+    </div>
+  </div>
+
+  <!-- ROW 3 — Three branches -->
+  <!-- Branch A: Awareness -->
+  <div class="node" id="n-awareness" style="left:80px; top:520px; width:280px;"
+       onclick="openPanel('awareness')">
+    <div class="node-process accent-blue">
+      <div class="np-icon">📢</div>
+      <div class="np-title">Awareness Campaign</div>
+      <div class="np-sub">Reach new riders. Impressions-based targeting with broad audience pools.</div>
+      <div class="np-tag tag-auto">Auto-Configured</div>
+    </div>
+  </div>
+
+  <!-- Branch B: Engagement (quest-based) -->
+  <div class="node" id="n-engagement" style="left:510px; top:520px; width:300px;"
+       onclick="openPanel('engagement')">
+    <div class="node-process accent-purple">
+      <div class="np-icon">⚡</div>
+      <div class="np-title">Engagement / Quest Campaign</div>
+      <div class="np-sub">Rider quests with tasks, points, and Lyft Cash rewards.</div>
+      <div class="np-tag tag-system">System Driven</div>
+    </div>
+  </div>
+
+  <!-- Branch C: Conversion -->
+  <div class="node" id="n-conversion" style="left:960px; top:520px; width:280px;"
+       onclick="openPanel('conversion')">
+    <div class="node-process accent-amber">
+      <div class="np-icon">💸</div>
+      <div class="np-title">Conversion Campaign</div>
+      <div class="np-sub">Re-engage lapsed riders. Promo code or discount delivery.</div>
+      <div class="np-tag tag-manual">Manual Setup</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 4 — Audience Targeting (shared)
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-audience" style="left:460px; top:730px; width:400px;"
+       onclick="openPanel('audience')">
+    <div class="node-process accent-purple">
+      <div class="np-icon">👥</div>
+      <div class="np-title">Configure Audience Targeting</div>
+      <div class="np-sub">Select rider segments, geographic markets, ride frequency filters, and demographic criteria.</div>
+      <div class="np-tag tag-auto">System Segments + Manual Filters</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 4.5 — Audience size check (decision)
+  ═══════════════════════════════════════ -->
+  <div class="node node-decision-wrap" id="n-audsize" style="left:510px; top:910px; width:300px; height:110px;"
+       onclick="openPanel('audsize')">
+    <div class="node-decision"></div>
+    <div class="node-decision-label">
+      <div class="ndl-icon">📊</div>
+      <div class="ndl-title">Audience Size ≥ Minimum?</div>
+      <div class="ndl-sub">&gt; 1,000 eligible riders</div>
+    </div>
+  </div>
+
+  <!-- Too small → refine loop-back -->
+  <div class="node" id="n-refine" style="left:920px; top:910px; width:240px;"
+       onclick="openPanel('refine')">
+    <div class="node-process" style="border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.05);">
+      <div class="np-icon">🔧</div>
+      <div class="np-title">Refine Audience Criteria</div>
+      <div class="np-sub">Broaden segment rules or expand markets to meet minimum reach.</div>
+      <div class="np-tag tag-manual">Manual Revision</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 5 — Quest / Content Creation
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-content" style="left:460px; top:1090px; width:400px;"
+       onclick="openPanel('content')">
+    <div class="node-process accent-pink">
+      <div class="np-icon">✏️</div>
+      <div class="np-title">Create Campaign Content</div>
+      <div class="np-sub">Author quest tasks, notification copy, reward tiers, and creative assets. Quest campaigns require minimum 1 task.</div>
+      <div class="np-tag tag-manual">Manual Authoring</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 5.5 — Budget & Schedule
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-budget" style="left:460px; top:1270px; width:400px;"
+       onclick="openPanel('budget')">
+    <div class="node-process accent-amber">
+      <div class="np-icon">💰</div>
+      <div class="np-title">Set Budget &amp; Schedule</div>
+      <div class="np-sub">Total campaign budget, weekly reward caps, start &amp; end dates, and weekly reset cadence for quest cycles.</div>
+      <div class="np-tag tag-manual">Financial Approval Required</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 6 — Budget approved? (decision)
+  ═══════════════════════════════════════ -->
+  <div class="node node-decision-wrap" id="n-budgetok" style="left:510px; top:1450px; width:300px; height:110px;"
+       onclick="openPanel('budgetok')">
+    <div class="node-decision"></div>
+    <div class="node-decision-label">
+      <div class="ndl-icon">✅</div>
+      <div class="ndl-title">Budget Approved?</div>
+      <div class="ndl-sub">Finance sign-off required</div>
+    </div>
+  </div>
+
+  <!-- Revise budget -->
+  <div class="node" id="n-revise" style="left:920px; top:1450px; width:240px;"
+       onclick="openPanel('revise')">
+    <div class="node-process" style="border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.05);">
+      <div class="np-icon">📝</div>
+      <div class="np-title">Revise Budget Proposal</div>
+      <div class="np-sub">Adjust total spend, reward tiers, or campaign duration and resubmit for approval.</div>
+      <div class="np-tag tag-manual">Manual Revision</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 7 — Legal & Compliance Review
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-legal" style="left:460px; top:1640px; width:400px;"
+       onclick="openPanel('legal')">
+    <div class="node-process" style="border-color:rgba(59,130,246,0.4); background:rgba(59,130,246,0.05);">
+      <div class="np-icon">⚖️</div>
+      <div class="np-title">Legal &amp; Compliance Review</div>
+      <div class="np-sub">Terms, reward expiry disclosures, geo restrictions, and consumer protection requirements validated.</div>
+      <div class="np-tag tag-review">Review Gate</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 7.5 — Compliance pass? (decision)
+  ═══════════════════════════════════════ -->
+  <div class="node node-decision-wrap" id="n-comply" style="left:510px; top:1820px; width:300px; height:110px;"
+       onclick="openPanel('comply')">
+    <div class="node-decision"></div>
+    <div class="node-decision-label">
+      <div class="ndl-icon">🔍</div>
+      <div class="ndl-title">Compliance Passed?</div>
+      <div class="ndl-sub">Legal sign-off</div>
+    </div>
+  </div>
+
+  <!-- Flag & fix -->
+  <div class="node" id="n-flag" style="left:920px; top:1820px; width:240px;"
+       onclick="openPanel('flag')">
+    <div class="node-process" style="border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.05);">
+      <div class="np-icon">🚩</div>
+      <div class="np-title">Flag Issues &amp; Revise</div>
+      <div class="np-sub">Address legal flags — update copy, terms, or geo exclusions. Re-route to legal review.</div>
+      <div class="np-tag tag-review">Compliance Loop</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 8 — Final QA
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-qa" style="left:460px; top:2010px; width:400px;"
+       onclick="openPanel('qa')">
+    <div class="node-process accent-green">
+      <div class="np-icon">🧪</div>
+      <div class="np-title">Final QA &amp; Staging Test</div>
+      <div class="np-sub">End-to-end test in staging: notification delivery, quest progress tracking, points accrual, and payout simulation.</div>
+      <div class="np-tag tag-system">Automated + Manual Checks</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 8.5 — QA pass? (decision)
+  ═══════════════════════════════════════ -->
+  <div class="node node-decision-wrap" id="n-qaok" style="left:510px; top:2180px; width:300px; height:110px;"
+       onclick="openPanel('qaok')">
+    <div class="node-decision"></div>
+    <div class="node-decision-label">
+      <div class="ndl-icon">🧩</div>
+      <div class="ndl-title">QA Passed?</div>
+      <div class="ndl-sub">No critical bugs</div>
+    </div>
+  </div>
+
+  <!-- Fix bugs -->
+  <div class="node" id="n-fix" style="left:920px; top:2180px; width:240px;"
+       onclick="openPanel('fix')">
+    <div class="node-process" style="border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.05);">
+      <div class="np-icon">🛠️</div>
+      <div class="np-title">Fix Issues &amp; Re-Test</div>
+      <div class="np-sub">Engineering resolves bugs. Campaign returns to QA after each fix cycle.</div>
+      <div class="np-tag tag-system">Engineering Loop</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 9 — Schedule & Launch
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-launch" style="left:460px; top:2360px; width:400px;"
+       onclick="openPanel('launch')">
+    <div class="node-process accent-green">
+      <div class="np-icon">🚀</div>
+      <div class="np-title">Schedule &amp; Launch Campaign</div>
+      <div class="np-sub">Campaign pushed to production. Rider notifications queued. Quest cards activated in Rewards tab. Monitoring dashboards enabled.</div>
+      <div class="np-tag tag-auto">Automated Deployment</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 9.5 — Monitor & Optimize
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-monitor" style="left:460px; top:2540px; width:400px;"
+       onclick="openPanel('monitor')">
+    <div class="node-process accent-blue">
+      <div class="np-icon">📈</div>
+      <div class="np-title">Monitor &amp; Optimize</div>
+      <div class="np-sub">Track completion rates, engagement, payout efficiency. A/B test quest copy. Adjust rewards in-flight if KPIs lag.</div>
+      <div class="np-tag tag-auto">Continuous / Real-time</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 10 — Campaign End + Payout
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-payout" style="left:460px; top:2730px; width:400px;"
+       onclick="openPanel('payout')">
+    <div class="node-process accent-green">
+      <div class="np-icon">💰</div>
+      <div class="np-title">Campaign End &amp; Rider Payout</div>
+      <div class="np-sub">Automatically convert final points to Lyft Cash. Push weekly payout notification. Archive campaign data for analysis.</div>
+      <div class="np-tag tag-auto">Automated Payout</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ROW 11 — END
+  ═══════════════════════════════════════ -->
+  <div class="node" id="n-end" style="left:560px; top:2920px; width:200px;"
+       onclick="openPanel('end')">
+    <div class="node-end">✅ Campaign Complete</div>
+  </div>
+
+  <!-- Cancelled end -->
+  <div class="node" id="n-cancel" style="left:100px; top:1550px; width:180px;">
+    <div class="node-end-alt">❌ Cancelled</div>
+  </div>
+
+</div><!-- /canvas -->
+</div><!-- /canvas-wrap -->
+
+<!-- ── Info Panel ── -->
+<div class="info-panel" id="infoPanel">
+  <div class="info-close" onclick="closePanel()">✕</div>
+  <div class="info-icon" id="ip-icon">🎯</div>
+  <div>
+    <div class="info-step" id="ip-step">Step</div>
+    <div class="info-title" id="ip-title">Title</div>
+  </div>
+  <div class="info-divider"></div>
+  <div class="info-desc" id="ip-desc"></div>
+  <div>
+    <div class="info-section-title" style="margin-bottom:10px;">Key Actions</div>
+    <div class="info-checklist" id="ip-checks"></div>
+  </div>
+  <div>
+    <div class="info-section-title" style="margin-bottom:10px;">Meta</div>
+    <div class="info-pill-grid" id="ip-pills"></div>
+  </div>
+</div>
+
+<!-- ── Zoom Controls ── -->
+<div class="zoom-controls">
+  <div class="zoom-btn" onclick="zoom(1.15)" title="Zoom in">+</div>
+  <div class="zoom-btn" onclick="zoom(0.87)" title="Zoom out">−</div>
+  <div class="zoom-btn" onclick="resetZoom()" title="Reset zoom">⊡</div>
+</div>
+
+<!-- ── Step counter ── -->
+<div class="step-counter" id="stepCounter">
+  <div class="sc-title">Flow Stats</div>
+  <div class="sc-row"><div class="sc-dot" style="background:var(--pink)"></div> 4 Decision Gates</div>
+  <div class="sc-row"><div class="sc-dot" style="background:var(--purple-light)"></div> 13 Process Steps</div>
+  <div class="sc-row"><div class="sc-dot" style="background:var(--green)"></div> 3 Campaign Types</div>
+</div>
+
+<script>
+// ── Panel data ──
+const panels = {
+  start: {
+    icon:'🚀', step:'Entry Point',
+    title:'Create New Campaign',
+    desc:'A marketer or product manager initiates a new campaign from the Campaign Manager dashboard. All campaigns begin with a goal definition phase before any configuration is possible.',
+    checks:['Navigate to Campaign Manager → New Campaign','Choose campaign name and internal tracking ID','Assign campaign owner and team','Select target market(s)'],
+    pills:[{t:'Owner: Marketing',c:'pill-owner'},{t:'~5 min',c:'pill-time'},{t:'Dashboard',c:'pill-system'}]
+  },
+  goal: {
+    icon:'🎯', step:'Step 1',
+    title:'Define Campaign Goal',
+    desc:'The primary objective is locked in first — everything from audience selection to content creation is shaped by this decision. Goals are: Awareness (reach), Engagement (action), or Conversion (re-activation).',
+    checks:['Select primary KPI (impressions / completions / rides)','Set success threshold (e.g. 15% quest completion rate)','Define baseline metric from historical data','Confirm goal with stakeholders'],
+    pills:[{t:'Owner: Product',c:'pill-owner'},{t:'~30 min',c:'pill-time'},{t:'Manual',c:'pill-system'}]
+  },
+  type: {
+    icon:'🔀', step:'Decision Gate 1',
+    title:'Campaign Type Selection',
+    desc:'Based on the goal, the campaign routes into one of three tracks: Awareness (broad reach), Engagement/Quest (interactive tasks with rewards), or Conversion (targeted promos for lapsed users). Each track has a different configuration workflow.',
+    checks:['Awareness → impression-based ad flow','Engagement → quest task builder','Conversion → discount / promo flow'],
+    pills:[{t:'System',c:'pill-system'},{t:'Auto-route',c:'pill-owner'}]
+  },
+  awareness: {
+    icon:'📢', step:'Branch A',
+    title:'Awareness Campaign',
+    desc:'Sets up an impressions-focused campaign targeting new or infrequent riders. Uses broad demographic and geo-based segments. Content is primarily push notifications or in-app banners.',
+    checks:['Select audience pool size (broad)','Set impression frequency cap','Upload banner / push copy','Schedule delivery windows'],
+    pills:[{t:'Owner: Brand',c:'pill-owner'},{t:'~1 hr',c:'pill-time'},{t:'Auto-configured',c:'pill-system'}]
+  },
+  engagement: {
+    icon:'⚡', step:'Branch B',
+    title:'Engagement / Quest Campaign',
+    desc:'The most complex campaign type. Riders receive weekly quest cards in the Rewards tab with tasks (e.g. "Link Delta SkyMiles") that earn points convertible to Lyft Cash. Requires task authoring, reward tier setup, and payout scheduling.',
+    checks:['Build quest task list (min. 1, max. 5)','Set points per task and total weekly payout','Configure quest unlock order (sequential or parallel)','Define repeat eligibility rules'],
+    pills:[{t:'Owner: Growth',c:'pill-owner'},{t:'~3 hrs',c:'pill-time'},{t:'Quest Engine',c:'pill-system'}]
+  },
+  conversion: {
+    icon:'💸', step:'Branch C',
+    title:'Conversion Campaign',
+    desc:'Re-engage riders who have not taken a ride in 30+ days with personalized discount codes or bonus cash offers. Tightly targeted segment to control cost-per-acquisition.',
+    checks:['Define lapsed rider segment (30 / 60 / 90 day)','Set promo value and expiry window','Configure delivery trigger (push / email / both)','Set per-user redemption limit'],
+    pills:[{t:'Owner: CRM',c:'pill-owner'},{t:'~2 hrs',c:'pill-time'},{t:'Promo Engine',c:'pill-system'}]
+  },
+  audience: {
+    icon:'👥', step:'Step 2',
+    title:'Configure Audience Targeting',
+    desc:'All three campaign branches converge here. Define who receives the campaign using Lyft\'s rider segmentation engine. Combine rule-based filters with pre-built ML-scored segments.',
+    checks:['Select base segment (new / active / lapsed / all)','Apply geo filter (city / metro / nationwide)','Add ride frequency filter (rides/month)','Preview estimated reach before confirming'],
+    pills:[{t:'Owner: Data',c:'pill-owner'},{t:'~1 hr',c:'pill-time'},{t:'Segment Engine',c:'pill-system'}]
+  },
+  audsize: {
+    icon:'📊', step:'Decision Gate 2',
+    title:'Audience Size Check',
+    desc:'The system automatically validates that the configured audience has at least 1,000 eligible riders. Campaigns below this threshold cannot proceed — they have insufficient statistical power and risk poor ROI.',
+    checks:['System queries segment engine for estimated reach','If ≥ 1,000 → proceed to content creation','If < 1,000 → route back to audience refinement','Estimated reach shown to marketer in real time'],
+    pills:[{t:'System Auto',c:'pill-system'},{t:'Instant',c:'pill-time'}]
+  },
+  refine: {
+    icon:'🔧', step:'Loop-back',
+    title:'Refine Audience Criteria',
+    desc:'When the audience is too small, the marketer must broaden the targeting rules. Common fixes include expanding geographic coverage, relaxing ride frequency requirements, or including additional rider segments.',
+    checks:['Review which filter is most restrictive','Remove or loosen geo / frequency constraint','Expand to adjacent markets','Re-estimate reach and resubmit'],
+    pills:[{t:'Owner: Marketing',c:'pill-owner'},{t:'~30 min',c:'pill-time'},{t:'Manual',c:'pill-system'}]
+  },
+  content: {
+    icon:'✏️', step:'Step 3',
+    title:'Create Campaign Content',
+    desc:'Authors write all rider-facing copy: notification headlines, quest descriptions, task instructions, and reward messaging. Quest campaigns require at least one task. Creative assets (if any) are uploaded here.',
+    checks:['Write notification headline (max 60 chars)','Author quest description and task steps','Set reward copy (points value, cash equivalent)','Upload optional banner image (1200×628px)','Preview on simulated phone screen'],
+    pills:[{t:'Owner: Content',c:'pill-owner'},{t:'~2 hrs',c:'pill-time'},{t:'Manual',c:'pill-system'}]
+  },
+  budget: {
+    icon:'💰', step:'Step 4',
+    title:'Set Budget & Schedule',
+    desc:'Define the full financial envelope of the campaign. For quest campaigns, this includes weekly reward caps (the max Lyft Cash that can be distributed per week), total campaign budget, and the 4-week quest cycle schedule.',
+    checks:['Enter total campaign budget','Set weekly reward cap per rider','Choose campaign start date and duration','Configure weekly reset day (default: Sunday)','Submit for finance approval'],
+    pills:[{t:'Owner: Finance',c:'pill-owner'},{t:'~1 hr',c:'pill-time'},{t:'Financial System',c:'pill-system'}]
+  },
+  budgetok: {
+    icon:'✅', step:'Decision Gate 3',
+    title:'Budget Approval',
+    desc:'Finance reviews the campaign spend proposal. Campaigns over $50,000 total budget require VP-level sign-off. Smaller campaigns can be approved at manager level. Approval is tracked in the finance system.',
+    checks:['Finance reviews ROI projection','Compare to historical campaign benchmarks','Under $50k → Manager approval','Over $50k → VP approval required','Approved campaigns auto-advance'],
+    pills:[{t:'Owner: Finance',c:'pill-owner'},{t:'1–2 days',c:'pill-time'},{t:'Approval System',c:'pill-system'}]
+  },
+  revise: {
+    icon:'📝', step:'Loop-back',
+    title:'Revise Budget Proposal',
+    desc:'If finance rejects the budget, the campaign owner must revise the financial plan. Common revisions include reducing reward tiers, shortening campaign duration, or narrowing audience to reduce total spend.',
+    checks:['Review rejection feedback from finance','Reduce per-rider reward cap or campaign length','Re-model expected ROI','Resubmit for approval'],
+    pills:[{t:'Owner: Marketing',c:'pill-owner'},{t:'~1 day',c:'pill-time'},{t:'Manual',c:'pill-system'}]
+  },
+  legal: {
+    icon:'⚖️', step:'Step 5',
+    title:'Legal & Compliance Review',
+    desc:'All campaigns must pass a legal review before launch. The legal team checks reward expiry disclosures, state-level promotional restrictions, consumer protection requirements, and terms & conditions accuracy.',
+    checks:['Validate reward expiry disclosure language','Check geo-specific promo restrictions (e.g. NY law)','Review notification opt-out language','Confirm T&C link is current','Sign off in compliance system'],
+    pills:[{t:'Owner: Legal',c:'pill-owner'},{t:'2–3 days',c:'pill-time'},{t:'Compliance Tool',c:'pill-system'}]
+  },
+  comply: {
+    icon:'🔍', step:'Decision Gate 4',
+    title:'Compliance Check',
+    desc:'Legal either approves the campaign or flags specific issues for remediation. Flagged campaigns are returned to the campaign owner with detailed notes. The campaign cannot proceed until all flags are cleared.',
+    checks:['Legal marks as Approved or Flagged','Flagged items listed with remediation guidance','Owner addresses each flag','Re-review triggered automatically after fix'],
+    pills:[{t:'Owner: Legal',c:'pill-owner'},{t:'1–3 days',c:'pill-time'},{t:'Compliance Tool',c:'pill-system'}]
+  },
+  flag: {
+    icon:'🚩', step:'Loop-back',
+    title:'Flag Issues & Revise',
+    desc:'Campaign owner works with legal to address compliance flags. Typical fixes include rewriting promotional terms, excluding non-compliant markets, or updating notification copy to meet disclosure requirements.',
+    checks:['Review each compliance flag in detail','Update campaign copy or T&C as needed','Exclude flagged geographic markets','Re-route to legal for re-review'],
+    pills:[{t:'Owner: Legal + Marketing',c:'pill-owner'},{t:'1–5 days',c:'pill-time'},{t:'Manual',c:'pill-system'}]
+  },
+  qa: {
+    icon:'🧪', step:'Step 6',
+    title:'Final QA & Staging Test',
+    desc:'The fully configured campaign is deployed to a staging environment. QA engineers run an end-to-end simulation: from notification delivery to quest task completion, points accrual, and weekly payout trigger.',
+    checks:['Deploy campaign config to staging','Send test notifications to QA devices','Complete all quest tasks in staging environment','Verify points track and accumulate correctly','Simulate weekly reset and payout flow','Check edge cases: mid-campaign opt-out, partial completion'],
+    pills:[{t:'Owner: Engineering',c:'pill-owner'},{t:'1–2 days',c:'pill-time'},{t:'Automated + Manual',c:'pill-system'}]
+  },
+  qaok: {
+    icon:'🧩', step:'Decision Gate 5',
+    title:'QA Pass/Fail',
+    desc:'QA results are reviewed. Any P0 or P1 bugs block launch. P2 bugs are tracked but do not block if they have acceptable workarounds. Campaign only proceeds when all critical issues are resolved.',
+    checks:['P0 bugs (data loss, crash) → block launch','P1 bugs (wrong payout, broken task) → block launch','P2 bugs → tracked, may proceed','All passing → schedule for production'],
+    pills:[{t:'Owner: QA',c:'pill-owner'},{t:'Same day',c:'pill-time'},{t:'Bug Tracker',c:'pill-system'}]
+  },
+  fix: {
+    icon:'🛠️', step:'Loop-back',
+    title:'Fix Issues & Re-Test',
+    desc:'Engineers resolve all blocking bugs found during QA. After fixes are deployed to staging, the full QA suite re-runs. This loop continues until the campaign achieves a clean QA pass.',
+    checks:['Triage and assign bugs to engineering','Engineering deploys fixes to staging','QA re-runs affected test cases','Regression check on all quest flows','Loop back to QA gate when ready'],
+    pills:[{t:'Owner: Engineering',c:'pill-owner'},{t:'1–3 days',c:'pill-time'},{t:'CI/CD Pipeline',c:'pill-system'}]
+  },
+  launch: {
+    icon:'🚀', step:'Step 7',
+    title:'Schedule & Launch Campaign',
+    desc:'Approved, QA-passed campaign is deployed to production on its scheduled start date. Rider notifications are queued and delivered. Quest cards appear in the Rewards tab. Real-time monitoring dashboards go live.',
+    checks:['Merge campaign config to production','Queue rider notifications for delivery window','Activate quest cards in Rewards tab','Enable real-time monitoring dashboard','Notify stakeholders of successful launch','Set automated alert thresholds for KPI deviation'],
+    pills:[{t:'Owner: Engineering',c:'pill-owner'},{t:'Automated',c:'pill-time'},{t:'Deployment Pipeline',c:'pill-system'}]
+  },
+  monitor: {
+    icon:'📈', step:'Step 8',
+    title:'Monitor & Optimize',
+    desc:'Throughout the campaign, the growth team monitors key metrics and makes in-flight adjustments. Quest copy A/B tests, reward tier adjustments, and audience exclusions can be applied without pausing the campaign.',
+    checks:['Track daily: notification open rates, quest starts, completions','Monitor payout spend vs. budget pacing','Run A/B tests on quest copy or reward framing','Adjust reward tiers if completion rate < 10%','Weekly performance review with stakeholders','Flag anomalies to engineering for investigation'],
+    pills:[{t:'Owner: Growth',c:'pill-owner'},{t:'Continuous',c:'pill-time'},{t:'Analytics Platform',c:'pill-system'}]
+  },
+  payout: {
+    icon:'💰', step:'Step 9',
+    title:'Campaign End & Rider Payout',
+    desc:'On the campaign\'s end date, the system automatically calculates each rider\'s final points balance, converts to Lyft Cash at the configured rate, and triggers the payout notification. Campaign data is archived for post-mortem analysis.',
+    checks:['System calculates final points per rider','Convert points to Lyft Cash (rate: 0.5¢ per point)','Deposit Lyft Cash to each rider\'s wallet','Send "Week Complete" payout push notification','Archive full campaign dataset','Schedule post-mortem debrief with team'],
+    pills:[{t:'Owner: Finance + Engineering',c:'pill-owner'},{t:'Automated',c:'pill-time'},{t:'Payout Engine',c:'pill-system'}]
+  },
+  end: {
+    icon:'✅', step:'End State',
+    title:'Campaign Complete',
+    desc:'The campaign has run its full lifecycle. Riders have received their payouts. Performance data is available in the Campaign Manager analytics view for retrospective analysis and to inform future campaign strategy.',
+    checks:['Post-mortem report generated','KPIs vs. goals documented','Learnings added to campaign playbook','Audience segments saved for reuse'],
+    pills:[{t:'Owner: Marketing',c:'pill-owner'},{t:'~1 week post',c:'pill-time'}]
+  },
+};
+
+function openPanel(id) {
+  const d = panels[id];
+  if (!d) return;
+  document.getElementById('ip-icon').textContent  = d.icon;
+  document.getElementById('ip-step').textContent  = d.step;
+  document.getElementById('ip-title').textContent = d.title;
+  document.getElementById('ip-desc').textContent  = d.desc;
+  const checks = document.getElementById('ip-checks');
+  checks.innerHTML = d.checks.map((c, i) =>
+    `<div class="info-check-item"><div class="ic-dot">${i+1}</div><span>${c}</span></div>`
+  ).join('');
+  const pills = document.getElementById('ip-pills');
+  pills.innerHTML = (d.pills || []).map(p =>
+    `<span class="info-pill ${p.c}">${p.t}</span>`
+  ).join('');
+  document.getElementById('infoPanel').classList.add('open');
+}
+function closePanel() {
+  document.getElementById('infoPanel').classList.remove('open');
+}
+
+// ── Draw SVG connectors ──
+function line(x1,y1,x2,y2, cls='main', dash=false) {
+  const colors = { main:'#4a4a6a', green:'#34d399', red:'#f87171', pink:'#f472b6', amber:'#fbbf24' };
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+    stroke="${colors[cls]||colors.main}" stroke-width="2"
+    ${dash?'stroke-dasharray="6 3"':''} marker-end="url(#arrow-${cls})" />`;
+}
+function curve(x1,y1,cx1,cy1,cx2,cy2,x2,y2, cls='main', dash=false) {
+  const colors = { main:'#4a4a6a', green:'#34d399', red:'#f87171', pink:'#f472b6', amber:'#fbbf24' };
+  return `<path d="M${x1},${y1} C${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}"
+    fill="none" stroke="${colors[cls]||colors.main}" stroke-width="2"
+    ${dash?'stroke-dasharray="6 3"':''} marker-end="url(#arrow-${cls})" />`;
+}
+
+function drawConnectors() {
+  const nodePos = {};
+  document.querySelectorAll('.node[id]').forEach(el => {
+    const l = parseInt(el.style.left);
+    const t = parseInt(el.style.top);
+    const w = el.offsetWidth || parseInt(el.style.width || '200');
+    const h = el.offsetHeight || 80;
+    nodePos[el.id] = { l, t, w, h,
+      cx: l + w/2, cy: t + h/2,
+      top:    { x: l+w/2, y: t },
+      bottom: { x: l+w/2, y: t+h },
+      left:   { x: l,     y: t+h/2 },
+      right:  { x: l+w,   y: t+h/2 }
+    };
+  });
+
+  const svg = document.getElementById('connectorSvg');
+  let paths = '';
+
+  const np = nodePos;
+  const P = (id, side) => np[id] && np[id][side];
+
+  // start → goal
+  if(P('n-start','bottom') && P('n-goal','top'))
+    paths += line(P('n-start','bottom').x, P('n-start','bottom').y,
+                  P('n-goal','top').x, P('n-goal','top').y);
+
+  // goal → type (decision)
+  if(P('n-goal','bottom') && P('n-type','top'))
+    paths += line(P('n-goal','bottom').x, P('n-goal','bottom').y,
+                  P('n-type','top').x, P('n-type','top').y);
+
+  // type → awareness (left branch)
+  if(P('n-type','left') && P('n-awareness','top'))
+    paths += curve(P('n-type','left').x, P('n-type','left').y,
+                   P('n-type','left').x - 60, P('n-type','left').y,
+                   P('n-awareness','top').x, P('n-awareness','top').y - 40,
+                   P('n-awareness','top').x, P('n-awareness','top').y, 'main');
+
+  // type → engagement (straight down)
+  if(P('n-type','bottom') && P('n-engagement','top'))
+    paths += line(P('n-type','bottom').x, P('n-type','bottom').y,
+                  P('n-engagement','top').x, P('n-engagement','top').y);
+
+  // type → conversion (right branch)
+  if(P('n-type','right') && P('n-conversion','top'))
+    paths += curve(P('n-type','right').x, P('n-type','right').y,
+                   P('n-type','right').x + 60, P('n-type','right').y,
+                   P('n-conversion','top').x, P('n-conversion','top').y - 40,
+                   P('n-conversion','top').x, P('n-conversion','top').y, 'main');
+
+  // awareness → audience
+  if(P('n-awareness','bottom') && P('n-audience','left'))
+    paths += curve(P('n-awareness','bottom').x, P('n-awareness','bottom').y,
+                   P('n-awareness','bottom').x, P('n-awareness','bottom').y + 60,
+                   P('n-audience','left').x - 40, P('n-audience','left').y,
+                   P('n-audience','left').x, P('n-audience','left').y, 'main');
+
+  // engagement → audience (straight down)
+  if(P('n-engagement','bottom') && P('n-audience','top'))
+    paths += line(P('n-engagement','bottom').x, P('n-engagement','bottom').y,
+                  P('n-audience','top').x, P('n-audience','top').y);
+
+  // conversion → audience
+  if(P('n-conversion','bottom') && P('n-audience','right'))
+    paths += curve(P('n-conversion','bottom').x, P('n-conversion','bottom').y,
+                   P('n-conversion','bottom').x, P('n-conversion','bottom').y + 60,
+                   P('n-audience','right').x + 40, P('n-audience','right').y,
+                   P('n-audience','right').x, P('n-audience','right').y, 'main');
+
+  // audience → audsize
+  if(P('n-audience','bottom') && P('n-audsize','top'))
+    paths += line(P('n-audience','bottom').x, P('n-audience','bottom').y,
+                  P('n-audsize','top').x, P('n-audsize','top').y);
+
+  // audsize → content (YES / green)
+  if(P('n-audsize','bottom') && P('n-content','top'))
+    paths += line(P('n-audsize','bottom').x, P('n-audsize','bottom').y,
+                  P('n-content','top').x, P('n-content','top').y, 'green');
+
+  // audsize → refine (NO / red)
+  if(P('n-audsize','right') && P('n-refine','left'))
+    paths += line(P('n-audsize','right').x, P('n-audsize','right').y,
+                  P('n-refine','left').x, P('n-refine','left').y, 'red');
+
+  // refine → audience (loop back up)
+  if(P('n-refine','top') && P('n-audience','right'))
+    paths += curve(P('n-refine','top').x, P('n-refine','top').y,
+                   P('n-refine','top').x, P('n-refine','top').y - 80,
+                   P('n-audience','right').x + 80, P('n-audience','right').y,
+                   P('n-audience','right').x, P('n-audience','right').y, 'amber', true);
+
+  // content → budget
+  if(P('n-content','bottom') && P('n-budget','top'))
+    paths += line(P('n-content','bottom').x, P('n-content','bottom').y,
+                  P('n-budget','top').x, P('n-budget','top').y);
+
+  // budget → budgetok
+  if(P('n-budget','bottom') && P('n-budgetok','top'))
+    paths += line(P('n-budget','bottom').x, P('n-budget','bottom').y,
+                  P('n-budgetok','top').x, P('n-budgetok','top').y);
+
+  // budgetok → legal (YES / green)
+  if(P('n-budgetok','bottom') && P('n-legal','top'))
+    paths += line(P('n-budgetok','bottom').x, P('n-budgetok','bottom').y,
+                  P('n-legal','top').x, P('n-legal','top').y, 'green');
+
+  // budgetok → revise (NO / red)
+  if(P('n-budgetok','right') && P('n-revise','left'))
+    paths += line(P('n-budgetok','right').x, P('n-budgetok','right').y,
+                  P('n-revise','left').x, P('n-revise','left').y, 'red');
+
+  // revise → budget (loop back)
+  if(P('n-revise','top') && P('n-budget','right'))
+    paths += curve(P('n-revise','top').x, P('n-revise','top').y,
+                   P('n-revise','top').x, P('n-revise','top').y - 80,
+                   P('n-budget','right').x + 80, P('n-budget','right').y,
+                   P('n-budget','right').x, P('n-budget','right').y, 'amber', true);
+
+  // budgetok → cancel (far left NO path)
+  if(P('n-budgetok','left') && P('n-cancel','right'))
+    paths += curve(P('n-budgetok','left').x, P('n-budgetok','left').y,
+                   P('n-budgetok','left').x - 80, P('n-budgetok','left').y,
+                   P('n-cancel','right').x + 40, P('n-cancel','right').y,
+                   P('n-cancel','right').x, P('n-cancel','right').y, 'red', true);
+
+  // legal → comply
+  if(P('n-legal','bottom') && P('n-comply','top'))
+    paths += line(P('n-legal','bottom').x, P('n-legal','bottom').y,
+                  P('n-comply','top').x, P('n-comply','top').y);
+
+  // comply → qa (YES / green)
+  if(P('n-comply','bottom') && P('n-qa','top'))
+    paths += line(P('n-comply','bottom').x, P('n-comply','bottom').y,
+                  P('n-qa','top').x, P('n-qa','top').y, 'green');
+
+  // comply → flag (NO / red)
+  if(P('n-comply','right') && P('n-flag','left'))
+    paths += line(P('n-comply','right').x, P('n-comply','right').y,
+                  P('n-flag','left').x, P('n-flag','left').y, 'red');
+
+  // flag → legal (loop back)
+  if(P('n-flag','top') && P('n-legal','right'))
+    paths += curve(P('n-flag','top').x, P('n-flag','top').y,
+                   P('n-flag','top').x, P('n-flag','top').y - 80,
+                   P('n-legal','right').x + 80, P('n-legal','right').y,
+                   P('n-legal','right').x, P('n-legal','right').y, 'amber', true);
+
+  // qa → qaok
+  if(P('n-qa','bottom') && P('n-qaok','top'))
+    paths += line(P('n-qa','bottom').x, P('n-qa','bottom').y,
+                  P('n-qaok','top').x, P('n-qaok','top').y);
+
+  // qaok → launch (YES / green)
+  if(P('n-qaok','bottom') && P('n-launch','top'))
+    paths += line(P('n-qaok','bottom').x, P('n-qaok','bottom').y,
+                  P('n-launch','top').x, P('n-launch','top').y, 'green');
+
+  // qaok → fix (NO / red)
+  if(P('n-qaok','right') && P('n-fix','left'))
+    paths += line(P('n-qaok','right').x, P('n-qaok','right').y,
+                  P('n-fix','left').x, P('n-fix','left').y, 'red');
+
+  // fix → qa (loop back)
+  if(P('n-fix','top') && P('n-qa','right'))
+    paths += curve(P('n-fix','top').x, P('n-fix','top').y,
+                   P('n-fix','top').x, P('n-fix','top').y - 80,
+                   P('n-qa','right').x + 80, P('n-qa','right').y,
+                   P('n-qa','right').x, P('n-qa','right').y, 'amber', true);
+
+  // launch → monitor
+  if(P('n-launch','bottom') && P('n-monitor','top'))
+    paths += line(P('n-launch','bottom').x, P('n-launch','bottom').y,
+                  P('n-monitor','top').x, P('n-monitor','top').y);
+
+  // monitor → payout
+  if(P('n-monitor','bottom') && P('n-payout','top'))
+    paths += line(P('n-monitor','bottom').x, P('n-monitor','bottom').y,
+                  P('n-payout','top').x, P('n-payout','top').y);
+
+  // payout → end
+  if(P('n-payout','bottom') && P('n-end','top'))
+    paths += line(P('n-payout','bottom').x, P('n-payout','bottom').y,
+                  P('n-end','top').x, P('n-end','top').y, 'green');
+
+  svg.innerHTML = svg.innerHTML.split('</defs>')[0] + '</defs>' + paths;
+}
+
+window.addEventListener('load', () => { setTimeout(drawConnectors, 120); });
+window.addEventListener('resize', drawConnectors);
+
+// ── Zoom ──
+let currentScale = 1;
+function zoom(factor) {
+  currentScale = Math.min(2, Math.max(0.4, currentScale * factor));
+  document.getElementById('canvas').style.transform = `scale(${currentScale})`;
+  document.getElementById('canvas').style.transformOrigin = 'top left';
+}
+function resetZoom() {
+  currentScale = 1;
+  document.getElementById('canvas').style.transform = '';
+  const wrap = document.getElementById('canvasWrap');
+  wrap.scrollTop = 0; wrap.scrollLeft = 0;
+}
+
+// ── Pan ──
+(function() {
+  const wrap = document.getElementById('canvasWrap');
+  let isDragging = false, startX, startY, scrollLeft, scrollTop;
+  wrap.addEventListener('mousedown', e => {
+    if(e.target.closest('.node')) return;
+    isDragging = true;
+    startX = e.pageX - wrap.offsetLeft;
+    startY = e.pageY - wrap.offsetTop;
+    scrollLeft = wrap.scrollLeft;
+    scrollTop  = wrap.scrollTop;
+  });
+  document.addEventListener('mouseup', () => isDragging = false);
+  wrap.addEventListener('mousemove', e => {
+    if(!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - wrap.offsetLeft;
+    const y = e.pageY - wrap.offsetTop;
+    wrap.scrollLeft = scrollLeft - (x - startX);
+    wrap.scrollTop  = scrollTop  - (y - startY);
+  });
+})();
+</script>
+</body>
+</html>
